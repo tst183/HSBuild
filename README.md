@@ -1,6 +1,6 @@
 # HSBuild
 
-Gradle conventions for Minecraft plugins using JDK 25 and Gradle 9.9.4. [Nederlandse handleiding](README.nl.md)
+Gradle conventions for Minecraft plugins using JDK 25 and Gradle 9.9.4.
 
 | Plugin ID | Use |
 | --- | --- |
