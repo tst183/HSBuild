@@ -1,0 +1,7 @@
+plugins {
+    id 'io.github.tst183.hsbuild.paperweight'
+}
+
+dependencies {
+    implementation project(':common')
+}

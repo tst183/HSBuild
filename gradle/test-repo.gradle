@@ -1,0 +1,13 @@
+// Restrict HSBuild plugin resolution to the local test publication.
+beforeSettings { settings ->
+    def base = settings.settingsDir.parentFile.parentFile
+    def metadata = new Properties()
+    new File(base, 'gradle.properties').withInputStream { metadata.load(it) }
+    settings.pluginManagement.repositories {
+        exclusiveContent {
+            forRepository { maven { url = new File(base, 'build/test-repo').toURI() } }
+            filter { includeGroupAndSubgroups(metadata.getProperty('pluginNamespace')) }
+        }
+        gradlePluginPortal()
+    }
+}

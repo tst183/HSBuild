@@ -1,0 +1,76 @@
+plugins {
+    id 'java-gradle-plugin'
+    id 'com.gradle.plugin-publish' version '2.2.1'
+}
+
+def namespace = providers.gradleProperty('pluginNamespace').get()
+def repoUrl = providers.gradleProperty('repositoryUrl').get()
+group = namespace
+version = providers.gradleProperty('releaseVersion').get()
+
+repositories {
+    gradlePluginPortal()
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'io.papermc.paperweight:paperweight-userdev:2.0.0-beta.24'
+}
+
+tasks.withType(Javadoc).configureEach {
+    options.addBooleanOption('Xdoclint:all,-missing', true)
+}
+
+gradlePlugin {
+    website.set(repoUrl)
+    vcsUrl.set(repoUrl + '.git')
+    plugins {
+        configureEach {
+            compatibility(it) {
+                features {
+                    configurationCache = false
+                    isolatedProjects = false
+                }
+            }
+        }
+        commonJava {
+            id = "${namespace}.java"
+            displayName = 'HSBuild Java conventions'
+            description = 'Configure Java toolchains, Lombok and shared or module-local compile-only JARs for Minecraft projects.'
+            implementationClass = 'hsbuild.CommonJavaPlugin'
+            tags.set(['minecraft', 'java', 'lombok', 'conventions'])
+        }
+        paperApi {
+            id = "${namespace}.paper"
+            displayName = 'HSBuild Paper API conventions'
+            description = 'Build Paper plugins with a configurable Paper API, Java toolchain and plugin descriptor version expansion.'
+            implementationClass = 'hsbuild.PaperPlugin'
+            tags.set(['minecraft', 'paper', 'bukkit', 'conventions'])
+        }
+        paperNms {
+            id = "${namespace}.paperweight"
+            displayName = 'HSBuild Paperweight conventions'
+            description = 'Build Minecraft plugins using Paperweight userdev, Mojang mappings and automatic plugin descriptor version expansion.'
+            implementationClass = 'hsbuild.PaperweightPlugin'
+            tags.set(['minecraft', 'paper', 'paperweight', 'nms'])
+        }
+        bungeeCord {
+            id = "${namespace}.bungeecord"
+            displayName = 'HSBuild BungeeCord conventions'
+            description = 'Build BungeeCord proxy plugins with a configurable API version and plugin descriptor version expansion.'
+            implementationClass = 'hsbuild.BungeeCordPlugin'
+            tags.set(['minecraft', 'bungeecord', 'proxy', 'conventions'])
+        }
+    }
+}
+
+publishing {
+    repositories {
+        maven {
+            name = 'test'
+            url = layout.buildDirectory.dir('test-repo')
+        }
+    }
+}
+
+apply from: 'gradle/examples.gradle'

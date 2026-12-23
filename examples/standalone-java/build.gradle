@@ -1,0 +1,15 @@
+plugins {
+    id 'io.github.tst183.hsbuild.java' version '1.0.0'
+}
+
+group = 'example'
+version = '1.2.0'
+
+minecraft {
+    javaVersion = 25
+}
+
+// Remove this block for a library.
+tasks.named('jar') {
+    manifest { attributes 'Main-Class': 'example.Main' }
+}

@@ -1,0 +1,3 @@
+name: WelcomeProxy
+main: example.WelcomeProxy
+version: '${version}'

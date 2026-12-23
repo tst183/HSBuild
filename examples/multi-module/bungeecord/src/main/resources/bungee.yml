@@ -1,0 +1,3 @@
+name: ExampleProxy
+main: example.proxy.ExampleProxy
+version: '${version}'

@@ -1,0 +1,75 @@
+import java.util.jar.JarFile
+
+// Keep the original archive names for the Paper starter and the multi-module build.
+def samples = [
+    'standalone'            : 'standalone',
+    'standalone-bungeecord' : 'standalone-bungeecord',
+    'standalone-java'       : 'standalone-java',
+    'multi-module'          : 'examples'
+]
+
+samples.each { folder, archive ->
+    def sample = file("examples/$folder")
+    def suffix = folder.split('-').collect { it.capitalize() }.join()
+    def verification = tasks.register("verify$suffix", GradleBuild) {
+        dependsOn 'publishAllPublicationsToTestRepository'
+        dir = sample
+        tasks = ['clean', 'build']
+        startParameter.addInitScript(file('gradle/test-repo.gradle'))
+
+        doLast {
+            if (folder == 'multi-module') {
+                checkJar(sample, 'common', null)
+                checkJar(sample, 'paper', 'paper-plugin.yml')
+                checkJar(sample, 'paperweight', 'paper-plugin.yml')
+                checkJar(sample, 'bungeecord', 'bungee.yml')
+            } else {
+                def descriptor = ['standalone': 'paper-plugin.yml', 'standalone-bungeecord': 'bungee.yml']
+                checkJar(sample, '.', descriptor[folder])
+            }
+        }
+    }
+    tasks.check.dependsOn(verification)
+
+    def starter = tasks.register("zip$suffix", Zip) {
+        archiveFileName = "${archive}.zip"
+        destinationDirectory = layout.buildDirectory.dir('starters')
+        includeEmptyDirs = false
+        from(sample) {
+            include '*.gradle', '*/build.gradle', 'src/main/**', '*/src/main/**'
+        }
+        from 'gradlew.bat'
+        from('gradle/starter') { rename { ".$it" } }
+        from('gradle/wrapper') { into 'gradle/wrapper' }
+        from('gradlew') { filePermissions { unix('rwxr-xr-x') } }
+    }
+    tasks.assemble.dependsOn(starter)
+}
+
+void checkJar(File sample, String module, String descriptor) {
+    def libs = new File(sample, "$module/build/libs")
+    def jars = libs.listFiles().findAll { it.name.endsWith('.jar') }
+    assert jars.size() == 1 : "Expected a single jar in $libs"
+    new JarFile(jars.first()).withCloseable { jar ->
+        def classes = jar.entries().findAll { it.name.endsWith('.class') }*.name
+        assert classes && classes.every { it.startsWith('example/') }
+        if (module != '.') {
+            assert 'example/common/Greeting.class' in classes
+        }
+        if (!descriptor) {
+            assert !jar.getEntry('paper-plugin.yml') && !jar.getEntry('bungee.yml')
+            if (module == '.') {
+                assert jar.manifest.mainAttributes.getValue('Main-Class') == 'example.Main'
+                assert 'example/Main.class' in classes
+            }
+            return
+        }
+        def yaml = jar.getInputStream(jar.getEntry(descriptor)).getText('UTF-8')
+        assert yaml.contains("version: '1.2.0'") && !yaml.contains('${')
+        def main = yaml.readLines().find { it.startsWith('main: ') }.substring(6)
+        assert main.replace('.', '/') + '.class' in classes
+        if (module == 'paperweight') {
+            assert jar.manifest.mainAttributes.getValue('paperweight-mappings-namespace') == 'mojang'
+        }
+    }
+}
