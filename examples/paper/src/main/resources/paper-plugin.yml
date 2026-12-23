@@ -1,0 +1,4 @@
+name: ExamplePaper
+main: example.paper.ExamplePaper
+version: '${version}'
+api-version: '${apiVersion}'

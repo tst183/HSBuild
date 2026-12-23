@@ -1,0 +1,10 @@
+**/.gradle/
+**/.kotlin/
+**/build/
+**/out/
+**/lib/*.jar
+.idea/
+*.iml
+.DS_Store
+.vscode/
+*.log

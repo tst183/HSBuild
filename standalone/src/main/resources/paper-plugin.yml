@@ -1,0 +1,4 @@
+name: Welcome
+main: example.Welcome
+version: '${version}'
+api-version: '${apiVersion}'

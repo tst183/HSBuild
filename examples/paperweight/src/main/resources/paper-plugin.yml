@@ -1,0 +1,4 @@
+name: ExampleNms
+main: example.paperweight.ExampleNms
+version: '${version}'
+api-version: '${apiVersion}'
